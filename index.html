@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8bit-fungame | Kaliteli Tarayıcı Oyunları</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --card-bg: rgba(18, 22, 36, 0.82);
+            --card-hover: rgba(28, 34, 54, 0.92);
+            --accent: #7dd3fc;
+            --gold: #fbbf24;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            padding-bottom: 60px;
+            min-height: 100vh;
+            background: linear-gradient(125deg, #2a1b3d, #1b2a4a, #163832, #3b2d1f, #3d1c2e, #241b40);
+            background-size: 400% 400%;
+            animation: softRainbow 22s ease infinite;
+        }
+
+        @keyframes softRainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            background-color: rgba(15, 18, 30, 0.85);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 22px 20px 18px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .site-title {
+            font-size: clamp(2.1rem, 5vw, 3.5rem);
+            font-weight: 800;
+            background: linear-gradient(90deg, #fda4af, #fcd34d, #86efac, #7dd3fc, #c4b5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+            user-select: none;
+        }
+
+        .site-subtitle {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .search-container {
+            max-width: 640px;
+            margin: 0 auto 16px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 13px 20px 13px 46px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            background-color: rgba(15, 18, 30, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 10px 18px;
+            background-color: rgba(15, 18, 30, 0.85);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover { color: var(--text-main); border-color: var(--accent); }
+        .tab-btn.active { background-color: var(--accent); color: #0f172a; border-color: var(--accent); }
+
+        .lucky-btn {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            border: 1px solid #fbbf24;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .lucky-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5); }
+
+        main { max-width: 840px; margin: 28px auto; padding: 0 20px; }
+
+        .section-heading {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 32px 0 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .game-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .game-card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .game-card:hover { border-color: rgba(255, 255, 255, 0.3); background-color: var(--card-hover); }
+        .game-card.open { border-color: var(--accent); }
+
+        .game-header {
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .game-title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .game-name { font-size: 1.1rem; font-weight: 600; }
+
+        .badge { font-size: 0.75rem; font-weight: 600; padding: 3px 9px; border-radius: 6px; }
+        .badge-2d { background-color: rgba(125, 211, 252, 0.16); color: #7dd3fc; }
+        .badge-3d { background-color: rgba(196, 181, 253, 0.16); color: #c4b5fd; }
+        .badge-mode { background-color: rgba(255, 255, 255, 0.08); color: var(--text-muted); }
+
+        .arrow-btn { font-size: 0.95rem; color: var(--accent); transition: transform 0.25s ease; }
+        .game-card.open .arrow-btn { transform: rotate(180deg); }
+
+        .game-details {
+            display: none;
+            padding: 0 22px 20px;
+            border-top: 1px solid var(--border-color);
+            background-color: rgba(10, 13, 22, 0.7);
+        }
+
+        .game-card.open .game-details { display: block; }
+        .game-desc { color: #e2e8f0; margin: 14px 0 18px; font-size: 0.96rem; }
+
+        .play-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            background-color: var(--accent);
+            color: #0f172a;
+            padding: 10px 18px;
+            border-radius: 8px;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .play-link:hover { opacity: 0.9; transform: translateY(-1px); }
+        .no-results { text-align: center; padding: 50px 20px; color: var(--text-muted); font-size: 1.05rem; display: none; }
+        /* CS KASA AÇMA MODALI */
+        .case-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(8, 10, 18, 0.88);
+            backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .case-modal.active { display: flex; }
+
+        .case-box {
+            background: #141928;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 16px;
+            max-width: 760px;
+            width: 100%;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .close-modal:hover { color: #fff; }
+
+        .case-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--gold);
+            margin-bottom: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        .roulette-window {
+            position: relative;
+            width: 100%;
+            height: 130px;
+            background: #0b0e17;
+            border: 2px solid #2d3748;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Ortadaki Sarı Çizgi (CS İğnesi) */
+        .roulette-pin {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 3px;
+            background: #fbbf24;
+            box-shadow: 0 0 12px #fbbf24, 0 0 20px #f59e0b;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+
+        .roulette-track {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            gap: 10px;
+            padding-left: 10px;
+            will-change: transform;
+        }
+
+        .roulette-item {
+            flex: 0 0 160px;
+            height: 104px;
+            background: #1e263d;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            text-align: center;
+            border-bottom: 5px solid #38bdf8;
+            user-select: none;
+        }
+
+        .roulette-item.rarity-purple { border-bottom-color: #a855f7; }
+        .roulette-item.rarity-pink { border-bottom-color: #ec4899; }
+        .roulette-item.rarity-gold { border-bottom-color: #fbbf24; background: linear-gradient(180deg, #1e263d 0%, #3b2d14 100%); }
+
+        .roulette-item-name { font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .roulette-item-tag { font-size: 0.72rem; color: var(--text-muted); }
+
+        .winner-panel {
+            display: none;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 10px;
+            animation: popIn 0.3s ease;
+        }
+
+        .winner-panel.show { display: block; }
+        .winner-name { font-size: 1.4rem; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
+        .winner-desc { font-size: 0.92rem; color: #cbd5e1; margin-bottom: 16px; }
+
+        .winner-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+        .respin-btn {
+            background: #334155;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .respin-btn:hover { background: #475569; }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 class="site-title">8bit-fungame</h1>
+        <p class="site-subtitle">Saçma oyunlar yok. Sadece seçilmiş, kaliteli tarayıcı oyunları.</p>
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Oyun adı ara... (Örn: Minellion, Territorial, Gartic Phone)">
+        </div>
+        <div class="tabs">
+            <button type="button" class="tab-btn active" data-filter="all">Tümü (36)</button>
+            <button type="button" class="tab-btn" data-filter="single">Tek Kişilik (18)</button>
+            <button type="button" class="tab-btn" data-filter="online">Online (18)</button>
+            <button type="button" class="lucky-btn" id="openCaseBtn">🎁 Şansımı Dene</button>
+        </div>
+    </header>
+
+    <main>
+        <div id="noResults" class="no-results">Aradığın kriterlere uygun oyun bulunamadı.</div>
+        <section id="onlineSection">
+            <h2 class="section-heading">🌐 Online Tarayıcı Oyunları</h2>
+            <div class="game-list" id="onlineList"></div>
+        </section>
+        <section id="singleSection">
+            <h2 class="section-heading">🎮 Tek Kişilik Tarayıcı Oyunları</h2>
+            <div class="game-list" id="singleList"></div>
+        </section>
+    </main>
+
+    <!-- CS KASA MODALI -->
+    <div class="case-modal" id="caseModal">
+        <div class="case-box">
+            <button type="button" class="close-modal" id="closeCaseBtn">✕</button>
+            <div class="case-title">🎁 OYUN KASASI AÇILIYOR...</div>
+            <div class="roulette-window" id="rouletteWindow">
+                <div class="roulette-pin"></div>
+                <div class="roulette-track" id="rouletteTrack"></div>
+            </div>
+            <div class="winner-panel" id="winnerPanel">
+                <div class="winner-name" id="winnerName"></div>
+                <p class="winner-desc" id="winnerDesc"></p>
+                <div class="winner-actions">
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="play-link" id="winnerLink">Oyuna Git ↗</a>
+                    <button type="button" class="respin-btn" id="respinBtn">Tekrar Çevir 🔄</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const games = [
+            {
+                name: "Territorial.io",
+                category: "online",
+                dim: "2D",
+                desc: "Dünya ve kıta haritaları üzerinde yüzlerce oyuncuya karşı gerçek zamanlı toprak fethetme ve strateji oyunu. Asker sayını dengeleyip komşu bölgeleri ele geçirerek haritanın tek hakimi olmaya çalışırsın.",
+                url: "https://territorial.io"
+            },
+            {
+                name: "Gartic Phone",
+                category: "online",
+                dim: "2D",
+                desc: "Arkadaşlarınla oynayabileceğin modern çizimli kulaktan kulağa oyunu. Herkes bir cümle yazar, bir sonraki kişi o cümleyi çizer, diğeri çizimi tahmin eder ve ortaya eğlenceli sonuçlar çıkar.",
+                url: "https://garticphone.com"
+            },
+            {
+                name: "Codenames Online",
+                category: "online",
+                dim: "2D",
+                desc: "İki takıma ayrılarak oynanan popüler masaüstü kelime ve casusluk oyununun resmi tarayıcı sürümü. Takım kaptanları tek kelimelik ipuçlarıyla kendi ajanlarına ait kelimeleri buldurmaya çalışır.",
+                url: "https://codenames.game"
+            },
+            {
+                name: "HaxBall",
+                category: "online",
+                dim: "2D",
+                desc: "Fizik kurallarına dayalı, akıcı ve rekabetçi 2D çevrimiçi futbol oyunu. Kendi odanı kurabilir veya mevcut odalara girerek takım arkadaşlarınla paslaşıp gol atabilirsin.",
+                url: "https://haxball.com"
+            },
+            {
+                name: "Colonist.io (Catan)",
+                category: "online",
+                dim: "2D",
+                desc: "Efsanevi masaüstü strateji oyunu Catan'ın tarayıcı uyarlaması. Kaynak topla, diğer oyuncularla takas yap, yollar ve şehirler kurarak adanın hakimi ol.",
+                url: "https://colonist.io"
+            },
+            {
+                name: "Skribbl.io",
+                category: "online",
+                dim: "2D",
+                desc: "Sıra sendeyken seçtiğin kelimeyi fareyle çizdiğin, diğer oyuncuların ise sohbet kısmından ne çizildiğini en hızlı şekilde tahmin etmeye çalıştığı çok oyunculu çizim oyunu.",
+                url: "https://skribbl.io"
+            },
+            {
+                name: "Board Game Arena",
+                category: "online",
+                dim: "2D",
+                desc: "Carcassonne, Ticket to Ride, 7 Wonders gibi yüzlerce ödüllü masaüstü strateji ve kutu oyununu dünyanın her yerinden oyuncularla tarayıcıda oynayabileceğin dev platform.",
+                url: "https://boardgamearena.com"
+            },
+            {
+                name: "Diep.io",
+                category: "online",
+                dim: "2D",
+                desc: "Geometrik şekilleri ve rakip oyuncuları vurarak seviye atladığın, tankını farklı sınıflara geliştirip yeteneklerini güçlendirdiğin tempolu 2D tank savaşı oyunu.",
+                url: "https://diep.io"
+            },
+            {
+                name: "Town of Salem",
+                category: "online",
+                dim: "2D",
+                desc: "Kasaba halkı, mafya ve tarafsız roller arasında geçen derin strateji, sosyal çıkarım ve blöf oyunu. Geceleri rolünün yeteneklerini kullan, gündüzleri tartışıp şüphelileri oyla.",
+                url: "https://blankmediagames.com"
+            },
+            {
+                name: "Lichess (Online Satranç)",
+                category: "online",
+                dim: "2D",
+                desc: "Tamamen ücretsiz, reklamsız ve çok hızlı çalışan dünyanın en iyi açık kaynaklı çevrimiçi satranç ve bulmaca platformu.",
+                url: "https://lichess.org"
+            },
+            {
+                name: "TETR.IO",
+                category: "online",
+                dim: "2D",
+                desc: "Modern grafiklere, akıcı mekaniklere ve rekabetçi sıralama liglerine sahip, rakiplerine blok satırları göndererek onları elemeye çalıştığın hızlı Tetris arenası.",
+                url: "https://tetr.io"
+            },
+            {
+                name: "Bonk.io",
+                category: "online",
+                dim: "2D",
+                desc: "Fizik tabanlı çok oyunculu çarpışma oyunu. Kendi dairesel karakterinin ağırlığını artırıp rakiplerini harita dışına itmeye çalıştığın yüzlerce topluluk haritası içeren eğlenceli oyun.",
+                url: "https://bonk.io"
+            },
+            {
+                name: "Agar.io",
+                category: "online",
+                dim: "2D",
+                desc: "Küçük bir hücre olarak başlayıp haritadaki yemleri ve kendinden küçük diğer oyuncuları yiyerek büyümeye çalıştığın akıcı çok oyunculu arena oyunu.",
+                url: "https://agar.io"
+            },
+            {
+                name: "Slither.io",
+                category: "online",
+                dim: "2D",
+                desc: "Parlayan küreleri toplayarak büyüdüğün, rakiplerinin önünü keserek gövdene çarpmalarını sağladığın ve liderlik tablosuna yükselmeye çalıştığın çok oyunculu oyun.",
+                url: "http://slither.io"
+            },
+            {
+                name: "Paper.io 2",
+                category: "online",
+                dim: "2D",
+                desc: "Kendi rengindeki bölgeden dışarı çıkıp çizgiler çekerek haritada yeni alanlar fethettiğin, ancak kuyruğuna dokunulursa elendiğin heyecanlı bölge kapma oyunu.",
+                url: "https://paper-io.com"
+            },
+            {
+                name: "Curve Fever Pro",
+                category: "online",
+                dim: "2D",
+                desc: "Rakiplerinin çizdiği izlere ve duvarlara çarpmadan hayatta kalmaya çalıştığın, özel yeteneklerle rakiplerini sıkıştırdığın rekabetçi arena oyunu.",
+                url: "https://curvefever.pro"
+            },
+            {
+                name: "GeoGuessr",
+                category: "online",
+                dim: "2D",
+                desc: "Dünyanın rastgele bir noktasında sokak görünümüne bırakıldığın ve rakibinden daha hızlı ve yakın bir konum tahmini yapmaya çalıştığın rekabetçi coğrafya oyunu.",
+                url: "https://geoguessr.com"
+            },
+            {
+                name: "Smash Karts",
+                category: "online",
+                dim: "3D",
+                desc: "3D arenalarda go-kart araçlarıyla yarışırken kutulardan roket, makineli tüfek ve mayın gibi güçlendirmeler toplayıp rakiplerini patlattığın eğlenceli savaş oyunu.",
+                url: "https://smashkarts.io"
+            },
+            {
+                name: "Minellion",
+                category: "single",
+                dim: "2D",
+                desc: "Minecraft bilgini test eden günlük tersine bilgi yarışması. Sorulan kategoriye (canavar, blok, eşya vb.) en nadir ama doğru cevabı vererek yerin en derin katmanlarına kazı yap.",
+                url: "https://craftmc.net"
+            },
+            {
+                name: "Little Alchemy 2",
+                category: "single",
+                dim: "2D",
+                desc: "Hava, su, toprak ve ateş gibi temel elementleri birleştirerek yüzlerce yeni nesne, hayvan, icat ve kavram keşfettiğin yaratıcı ve sade birleştirme oyunu.",
+                url: "https://littlealchemy2.com"
+            },
+            {
+                name: "Infinite Craft",
+                category: "single",
+                dim: "2D",
+                desc: "Yapay zeka destekli sınırsız element birleştirme oyunu. Temel doğa elementlerinden başlayarak filmlerden gezegenlere kadar aklına gelebilecek her şeyi üretebilirsin.",
+                url: "https://neal.fun"
+            },
+            {
+                name: "2048",
+                category: "single",
+                dim: "2D",
+                desc: "4x4'lük bir ızgarada aynı numaraya sahip taşları yön tuşlarıyla birleştirerek 2048 sayısına ulaşmaya çalıştığın akıcı ve minimalist matematik bulmacası.",
+                url: "https://play2048.co"
+            },
+            {
+                name: "Wordle",
+                category: "single",
+                dim: "2D",
+                desc: "Günün gizli kelimesini 6 tahminde bulmaya çalıştığın kelime bulmacası. Her tahminde harflerin doğruluğu yeşil ve sarı renklerle gösterilir.",
+                url: "https://nytimes.com"
+            },
+            {
+                name: "A Dark Room",
+                category: "single",
+                dim: "2D",
+                desc: "Karanlık bir odada ateş yakarak başladığın, zamanla kaynak toplayıp köy kurduğun ve haritada keşfe çıktığın atmosferik, hikaye odaklı metin strateji oyunu.",
+                url: "https://doublespeakgames.com"
+            },
+            {
+                name: "Universal Paperclips",
+                category: "single",
+                dim: "2D",
+                desc: "Ataç üreten bir yapay zekayı yönettiğin, başlangıçta basit görünen ancak ilerledikçe borsayı, uzayı ve evreni ele geçirmeye kadar uzanan zekice tasarlanmış strateji oyunu.",
+                url: "https://decisionproblem.com"
+            },
+            {
+                name: "Line Rider",
+                category: "single",
+                dim: "2D",
+                desc: "Kendi çizdiğin rampalar, döngüler ve tepeler üzerinde kızaklı karakterin fizik kurallarına uygun şekilde kaymasını izlediğin yaratıcı 2D sandbox oyunu.",
+                url: "https://linerider.com"
+            },
+            {
+                name: "Quick, Draw!",
+                category: "single",
+                dim: "2D",
+                desc: "Google'ın yapay zekasına verilen nesneyi 20 saniye içinde fareyle çizerek ne çizdiğini tahmin ettirmeye çalıştığın eğlenceli ve hızlı çizim oyunu.",
+                url: "https://withgoogle.com"
+            },
+            {
+                name: "Sandspiel",
+                category: "single",
+                dim: "2D",
+                desc: "Su, ateş, kum, lav, bitki ve asit gibi onlarca elementi ekrana çizerek birbirleriyle olan fiziksel ve kimyasal tepkimelerini izlediğin rahatlatıcı simülasyon oyunu.",
+                url: "https://sandspiel.club"
+            },
+            {
+                name: "Shapez.io",
+                category: "single",
+                dim: "2D",
+                desc: "Geometrik şekilleri kesip, boyayıp, birleştirerek otomatik üretim hatları ve devasa fabrikalar kurduğun zeka ve otomasyon oyunu.",
+                url: "https://shapez.io"
+            },
+            {
+                name: "Cookie Clicker",
+                category: "single",
+                dim: "2D",
+                desc: "Dev kurabiyeye tıklayarak başladığın, kazandığın kurabiyelerle fabrikalar, çiftlikler ve teknolojiler satın alarak üretimi katladığın popüler tıklama oyunu.",
+                url: "https://dashnet.org"
+            },
+            {
+                name: "Minesweeper (Mayın Tarlası)",
+                category: "single",
+                dim: "2D",
+                desc: "Karelerdeki sayıları ipucu olarak kullanarak gizli mayınların yerini tespit edip bayrakladığın ve tüm güvenli alanları açmaya çalıştığın klasik mantık bulmacası.",
+                url: "https://minesweeper.online"
+            },
+            {
+                name: "Globle",
+                category: "single",
+                dim: "2D",
+                desc: "Her gün gizli bir ülkeyi tahmin etmeye çalıştığın coğrafya oyunu. Yaptığın her tahminde ülkeler gizli ülkeye olan yakınlığına göre renk değiştirerek sana ipucu verir.",
+                url: "https://globle-game.com"
+            },
+            {
+                name: "Worldle (Coğrafya)",
+                category: "single",
+                dim: "2D",
+                desc: "Sadece harita silüetine bakarak hangi ülke veya bölge olduğunu 6 tahminde bulmaya çalıştığın eğlenceli coğrafya bulmacası.",
+                url: "https://teuteuf.fr"
+            },
+            {
+                name: "Semantle",
+                category: "single",
+                dim: "2D",
+                desc: "Harf benzerliğine değil, kelimelerin anlam yakınlığına göre yapay zeka puanlamasıyla günün gizli kelimesini bulmaya çalıştığın derin kelime oyunu.",
+                url: "https://semantle.com"
+            },
+            {
+                name: "Townscaper",
+                category: "single",
+                dim: "3D",
+                desc: "Denizin ortasına tek tıkla renkli adalar, kemerler, köprüler ve şirin kasabalar inşa ettiğin, hiçbir stres veya puan hedefi olmayan rahatlatıcı 3D şehir kurma oyunu.",
+                url: "https://oskarstalberg.com"
+            },
+            {
+                name: "Slow Roads",
+                category: "single",
+                dim: "3D",
+                desc: "Zaman sınırı veya yarış stresi olmadan, sonsuz prosedürel 3D doğa manzaraları eşliğinde rahatlatıcı bir sürüş deneyimi sunan tarayıcı araba oyunu.",
+                url: "https://slowroads.io"
+            }
+        ];
+        const onlineList = document.getElementById('onlineList');
+        const singleList = document.getElementById('singleList');
+        const onlineSection = document.getElementById('onlineSection');
+        const singleSection = document.getElementById('singleSection');
+        const searchInput = document.getElementById('searchInput');
+        const noResults = document.getElementById('noResults');
+        const tabButtons = document.querySelectorAll('.tab-btn');
+
+        let currentFilter = 'all';
+
+        function createGameCard(game) {
+            const card = document.createElement('div');
+            card.className = 'game-card';
+
+            const dimBadgeClass = game.dim === '2D' ? 'badge-2d' : 'badge-3d';
+            const modeText = game.category === 'online' ? 'Online' : 'Tek Kişilik';
+
+            card.innerHTML = `
+                <div class="game-header">
+                    <div class="game-title-group">
+                        <span class="game-name">${game.name}</span>
+                        <span class="badge ${dimBadgeClass}">${game.dim}</span>
+                        <span class="badge badge-mode">${modeText}</span>
+                    </div>
+                    <span class="arrow-btn">▼</span>
+                </div>
+                <div class="game-details">
+                    <p class="game-desc">${game.desc}</p>
+                    <a href="${game.url}" target="_blank" rel="noopener noreferrer" class="play-link">Oyuna Git ↗</a>
+                </div>
+            `;
+
+            card.querySelector('.game-header').addEventListener('click', () => {
+                card.classList.toggle('open');
+            });
+
+            return card;
+        }
+
+        function renderGames() {
+            const query = searchInput.value.toLowerCase().trim();
+            onlineList.innerHTML = '';
+            singleList.innerHTML = '';
+
+            let onlineCount = 0;
+            let singleCount = 0;
+
+            games.forEach(game => {
+                const matchesSearch = game.name.toLowerCase().includes(query);
+                const matchesTab = currentFilter === 'all' || game.category === currentFilter;
+
+                if (matchesSearch && matchesTab) {
+                    const card = createGameCard(game);
+                    if (game.category === 'online') {
+                        onlineList.appendChild(card);
+                        onlineCount++;
+                    } else {
+                        singleList.appendChild(card);
+                        singleCount++;
+                    }
+                }
+            });
+
+            onlineSection.style.display = onlineCount > 0 ? 'block' : 'none';
+            singleSection.style.display = singleCount > 0 ? 'block' : 'none';
+            noResults.style.display = (onlineCount === 0 && singleCount === 0) ? 'block' : 'none';
+        }
+
+        searchInput.addEventListener('input', renderGames);
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.getAttribute('data-filter');
+                renderGames();
+            });
+        });
+
+        // CS KASA AÇMA SİSTEMİ
+        const caseModal = document.getElementById('caseModal');
+        const openCaseBtn = document.getElementById('openCaseBtn');
+        const closeCaseBtn = document.getElementById('closeCaseBtn');
+        const rouletteTrack = document.getElementById('rouletteTrack');
+        const rouletteWindow = document.getElementById('rouletteWindow');
+        const winnerPanel = document.getElementById('winnerPanel');
+        const winnerName = document.getElementById('winnerName');
+        const winnerDesc = document.getElementById('winnerDesc');
+        const winnerLink = document.getElementById('winnerLink');
+        const respinBtn = document.getElementById('respinBtn');
+
+        let isSpinning = false;
+
+        function spinCase() {
+            if (isSpinning) return;
+            isSpinning = true;
+            winnerPanel.classList.remove('show');
+
+            const pool = currentFilter === 'all' ? games : games.filter(g => g.category === currentFilter);
+            const totalItems = 45;
+            const winIndex = 36;
+            const winnerGame = pool[Math.floor(Math.random() * pool.length)];
+
+            rouletteTrack.style.transition = 'none';
+            rouletteTrack.style.transform = 'translateX(0px)';
+            rouletteTrack.innerHTML = '';
+
+            const rarities = ['', 'rarity-purple', 'rarity-pink'];
+
+            for (let i = 0; i < totalItems; i++) {
+                const g = (i === winIndex) ? winnerGame : pool[Math.floor(Math.random() * pool.length)];
+                const item = document.createElement('div');
+                const rarityClass = (i === winIndex) ? 'rarity-gold' : rarities[Math.floor(Math.random() * rarities.length)];
+                item.className = `roulette-item ${rarityClass}`;
+                item.innerHTML = `
+                    <div class="roulette-item-name">${g.name}</div>
+                    <div class="roulette-item-tag">${g.dim} • ${g.category === 'online' ? 'Online' : 'Tek Kişilik'}</div>
+                `;
+                rouletteTrack.appendChild(item);
+            }
+
+            // Kart genişliği 160px + 10px gap = 170px
+            const itemWidth = 170;
+            const windowCenter = rouletteWindow.offsetWidth / 2;
+            const randomOffset = Math.floor(Math.random() * 90) - 45; // Kartın içinde rastgele noktada dursun
+            const targetX = (winIndex * itemWidth) + 80 - windowCenter + randomOffset;
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    rouletteTrack.style.transition = 'transform 4.2s cubic-bezier(0.12, 0.85, 0.22, 1)';
+                    rouletteTrack.style.transform = `translateX(-${targetX}px)`;
+                });
+            });
+
+            setTimeout(() => {
+                winnerName.textContent = `🏆 ${winnerGame.name}`;
+                winnerDesc.textContent = winnerGame.desc;
+                winnerLink.href = winnerGame.url;
+                winnerPanel.classList.add('show');
+                isSpinning = false;
+            }, 4350);
+        }
+
+        openCaseBtn.addEventListener('click', () => {
+            caseModal.classList.add('active');
+            spinCase();
+        });
+
+        respinBtn.addEventListener('click', spinCase);
+
+        closeCaseBtn.addEventListener('click', () => {
+            caseModal.classList.remove('active');
+        });
+
+        caseModal.addEventListener('click', (e) => {
+            if (e.target === caseModal) caseModal.classList.remove('active');
+        });
+
+        renderGames();
+    </script>
+</body>
+</html>
